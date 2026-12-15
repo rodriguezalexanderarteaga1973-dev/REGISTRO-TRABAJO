@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Colaborador - Registro de Asistencia</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    .top-header { margin-bottom: 24px; }
+    .header-bar {
+      display: grid;
+      grid-template-columns: 120px 1fr 120px;
+      align-items: center;
+      text-align: center;
+    }
+    .top-header h1 {
+      margin: 0 0 4px;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: #0f766e;
+    }
+    .user-subtitle {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .user-link { color: #0284c7; }
+    .btn-logout {
+      justify-self: end;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-logout:hover { background: #f8fafc; color: #0f172a; }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .profile-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .avatar {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .avatar svg {
+      width: 54px;
+      height: 54px;
+      display: block;
+    }
+    .last-record {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+    .estado-salida { color: #dc2626; font-weight: 600; }
+    .estado-ingreso { color: #059669; font-weight: 600; }
+    .last-time { margin-top: 2px; color: #475569; }
+    .big-clock {
+      font-size: 2.25rem;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+    .long-date {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 4px;
+      margin-bottom: 16px;
+    }
+    .btn-marcar {
+      width: 100%;
+      background-color: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-marcar:hover { background-color: #059669; }
+    .btn-marcar.salida-mode { background-color: #0284c7; }
+    .btn-marcar.salida-mode:hover { background-color: #0369a1; }
+
+    .info-title {
+      margin: 22px 0 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #0284c7;
+    }
+    .info-list {
+      margin: 0;
+      text-align: left;
+      font-size: 0.83rem;
+    }
+    .info-list > div {
+      padding: 9px 2px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .info-list dt { font-weight: 700; color: #1e293b; margin-bottom: 2px; }
+    .info-list dd { margin: 0; color: #475569; word-break: break-word; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .badge-green { background-color: #16a34a; }
+    .badge-blue { background-color: #0ea5e9; }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #334155;
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .module-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .module-card:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .module-card.active-card {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+    }
+    .module-card strong { display: block; font-size: 0.88rem; color: #1e293b; }
+    .module-card small { display: block; font-size: 0.75rem; color: #64748b; margin-top: 2px; }
+
+    .module-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .icon-red { background: #fee2e2; }
+    .icon-slate { background: #e2e8f0; }
+    .icon-teal { background: #ccfbf1; }
+    .icon-coral { background: #ffedd5; }
+
+    .panel-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .panel-header h3 { margin: 0; font-size: 1rem; }
+    .panel-actions { display: flex; gap: 8px; }
+
+    button.btn-secondary,
+    button.btn-ghost {
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-secondary { background: #0f766e; color: #ffffff; border: none; }
+    .btn-secondary:hover { background: #115e59; }
+    .btn-ghost { background: #ffffff; color: #475569; border: 1px solid #cbd5e1; }
+    .btn-ghost:hover { background: #f1f5f9; }
+
+    .feedback-msg {
+      margin: 0 0 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #059669;
+      min-height: 20px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; color: #475569; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .dashboard, .modules-grid, .header-bar { grid-template-columns: 1fr; }
+      .btn-logout { justify-self: center; margin-top: 8px; }
+    }
+
+.modal-backdrop[hidden] { display: none; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+    }
+    .modal-card h3 { margin: 0 0 4px; font-size: 1.1rem; color: #0f172a; }
+    .modal-subtitle { margin: 0 0 16px; font-size: 0.84rem; color: #64748b; }
+    .modal-form { display: flex; flex-direction: column; gap: 14px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .input-inline { display: flex; gap: 8px; }
+    .input-inline input,
+    .modal-form textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+    .input-inline input:focus,
+    .modal-form textarea:focus {
+      outline: none;
+      border-color: #0284c7;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .gps-hint { display: block; margin-top: 5px; font-size: 0.76rem; color: #0284c7; }
+    .error-text { margin: 0; font-size: 0.82rem; color: #dc2626; min-height: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.panel-lado-derecha {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel-lado-derecha .modules-grid {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .panel-lado-derecha {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="top-header">
+      <div class="header-bar">
+        <div></div>
+        <div>
+          <h1>Bienvenido al Sistema</h1>
+          <p class="user-subtitle">
+            <span id="nombreUsuario">COLABORADOR DE PRUEBA</span>
+            <span id="usuarioTag" class="user-link">(usuario.demo)</span>
+          </p>
+        </div>
+        <button type="button" id="btnSalir" class="btn-logout">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="dashboard">
+      <aside class="profile-card">
+        <div class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="54" height="54" fill="currentColor">
+            <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/>
+          </svg>
+        </div>
+
+        <div class="last-record">
+          <div class="last-label">Último Registro: <span id="ultimoEstado" class="estado-salida">Salida de Jornada</span></div>
+          <div id="ultimoFechaHora" class="last-time">Sin registros previos</div>
+        </div>
+
+        <div id="relojGrande" class="big-clock">00:00</div>
+        <div id="fechaLarga" class="long-date">Cargando fecha...</div>
+
+        <button type="button" id="btnMarcar" class="btn-marcar">
+          <span class="clock-icon">🕒</span>
+          <span id="textoBoton">REGISTRAR INGRESO JORNADA</span>
+        </button>
+
+        <h2 class="info-title">Información</h2>
+        <dl class="info-list">
+          <div>
+            <dt>Fecha afiliación:</dt>
+            <dd>2026-01-01</dd>
+          </div>
+          <div>
+            <dt>Área:</dt>
+            <dd>SOPORTE</dd>
+          </div>
+          <div>
+            <dt>Email Corporativo:</dt>
+            <dd id="infoEmail">usuario.demo@ejemplo.com</dd>
+          </div>
+          <div>
+            <dt>Décimo tercero:</dt>
+            <dd><span class="badge badge-green">Acumula</span></dd>
+          </div>
+          <div>
+            <dt>Décimo cuarto:</dt>
+            <dd><span class="badge badge-green">Acumula</span></dd>
+          </div>
+          <div>
+            <dt>Fondo de reserva:</dt>
+            <dd><span class="badge badge-blue">Mensualiza</span></dd>
+          </div>
+        </dl>
+      </aside>
+
+      <section class="content-area">
+       <h2 class="section-title">COLABORADOR</h2>
+
+        <div class="panel-lado-derecha">
+          <div class="modules-grid">
+            <button type="button" class="module-card active-card" data-view="registro">
+              <span class="module-icon icon-teal">🖥️</span>
+              <span>
+                <strong>Registro Asistencia</strong>
+                <small>Registro ingreso y salida</small>
+              </span>
+            </button>
+
+            <button type="button" class="module-card" data-view="historial">
+              <span class="module-icon icon-coral">📅</span>
+              <span>
+                <strong>Historial Asistencia</strong>
+                <small>Asistencias registradas</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-header">
+              <h3>Historial de Asistencias</h3>
+              <div class="panel-actions">
+                <button type="button" id="btnExportar" class="btn-secondary">Exportar CSV</button>
+                <button type="button" id="btnReset" class="btn-ghost">Limpiar</button>
+              </div>
+            </div>
+
+            <p id="mensajeEstado" class="feedback-msg"></p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tipo</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Horas Jornada</th>
+                  </tr>
+                </thead>
+                <tbody id="tablaAsistencia"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+<!-- Modal para Motivo y Ubicación -->
+  <div id="modalMarcacion" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <h3 id="modalTitulo">Confirmar Registro</h3>
+      <p id="modalSubtitulo" class="modal-subtitle">Completa los datos requeridos para guardar la marca.</p>
+
+      <form id="formMarcacion" class="modal-form">
+        <div class="field">
+          <label for="inputUbicacion">Ubicación actual *</label>
+          <div class="input-inline">
+            <input
+              type="text"
+              id="inputUbicacion"
+              placeholder="Ej. Oficina Principal / Coordenadas actuales"
+              required
+            />
+            <button type="button" id="btnObtenerUbicacion" class="btn-ghost" title="Detectar GPS">
+              📍 GPS
+            </button>
+          </div>
+          <small id="estadoGPS" class="gps-hint">Detectando ubicación...</small>
+        </div>
+
+        <div class="field" id="grupoMotivo" hidden>
+          <label for="inputMotivo">Motivo de salida *</label>
+          <textarea
+            id="inputMotivo"
+            rows="3"
+            placeholder="Ej. Fin de jornada, almuerzo, diligencia autorizada, cita médica..."
+          ></textarea>
+        </div>
+
+        <p id="errorModal" class="error-text" role="alert"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelarModal" class="btn-ghost">Cancelar</button>
+          <button type="submit" id="btnConfirmarModal" class="btn-secondary">Guardar Marca</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

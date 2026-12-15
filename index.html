@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Nóminas - Inicio de Sesión</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.login-page {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+      color: #0f172a;
+    }
+    .login-wrapper { width: 100%; max-width: 420px; }
+    .login-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .brand-badge {
+      width: 56px; height: 56px; margin: 0 auto 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff; font-weight: 800; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-box h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+    .subtitle { margin: 6px 0 24px; font-size: 0.9rem; color: #64748b; }
+    .form-stack { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .input-wrap {
+      display: flex; align-items: center;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #f8fafc; overflow: hidden;
+    }
+    .input-wrap:focus-within {
+      border-color: #0284c7; background: #fff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .input-wrap .icon { padding: 0 10px 0 12px; font-size: 0.95rem; }
+    .input-wrap input {
+      flex: 1; border: none; background: transparent;
+      padding: 11px 10px 11px 2px; font-size: 0.92rem;
+      color: #0f172a; outline: none; min-width: 0;
+    }
+    .toggle-btn {
+      border: none; background: transparent; padding: 0 12px;
+      cursor: pointer; font-size: 0.95rem; color: #475569;
+    }
+    .error-text { margin: 0; font-size: 0.82rem; color: #dc2626; min-height: 16px; }
+    .form-footer { display: flex; justify-content: flex-end; }
+    .link-muted { font-size: 0.82rem; color: #0284c7; text-decoration: none; font-weight: 500; }
+    .link-muted:hover { text-decoration: underline; }
+    .btn-primary {
+      width: 100%; margin-top: 4px; padding: 12px 16px;
+      border: none; border-radius: 8px; background: #0284c7;
+      color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { background: #0369a1; }
+  </style>
+</head>
+<body class="login-page">
+  <main class="login-wrapper">
+    <section class="login-box">
+      <div class="brand-badge">SN</div>
+      <h1>Sistema de Nóminas</h1>
+      <p class="subtitle">Inicio de Sesión</p>
+
+      <form id="loginForm" class="form-stack">
+        <div class="field">
+          <label for="usuarioInput">Usuario</label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="usuarioInput" placeholder="Ingresa tu usuario" autocomplete="username" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="passwordInput">Contraseña</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" id="passwordInput" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+            <button type="button" id="togglePass" class="toggle-btn" title="Mostrar u ocultar contraseña">👁️</button>
+          </div>
+        </div>
+
+        <p id="loginError" class="error-text" role="alert"></p>
+
+        <div class="form-footer">
+          <a href="#" id="linkRecuperar" class="link-muted">¿Olvidaste tu clave o datos?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">Ingresar</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const usuarioInput = document.getElementById("usuarioInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const togglePassBtn = document.getElementById("togglePass");
+    const loginError = document.getElementById("loginError");
+    const linkRecuperar = document.getElementById("linkRecuperar");
+
+    if (togglePassBtn && passwordInput) {
+      togglePassBtn.addEventListener("click", () => {
+        passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+      });
+    }
+
+    if (linkRecuperar) {
+      linkRecuperar.addEventListener("click", (e) => {
+        e.preventDefault();
+        alert("Para recuperar tus datos o resetear tu clave, contacta al administrador.");
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const usuario = usuarioInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!usuario || !password) {
+          loginError.textContent = "Por favor ingresa tu usuario y contraseña.";
+          return;
+        }
+
+        localStorage.setItem("sesion_usuario_activa", usuario);
+        window.location.href = "portal.html";
+      });
+    }
+  </script>
+</body>
+</html>
