@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Asistencias - Inicio de Sesión</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body.login-page {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+      color: #0f172a;
+    }
+    .login-wrapper { width: 100%; max-width: 420px; }
+    .login-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 32px 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .brand-badge {
+      width: 56px; height: 56px; margin: 0 auto 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff; font-weight: 800; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .login-box h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+    .subtitle { margin: 6px 0 24px; font-size: 0.9rem; color: #64748b; }
+    .form-stack { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .input-wrap {
+      display: flex; align-items: center;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #f8fafc; overflow: hidden;
+    }
+    .input-wrap:focus-within {
+      border-color: #0284c7; background: #fff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .input-wrap .icon { padding: 0 10px 0 12px; font-size: 0.95rem; }
+    .input-wrap input {
+      flex: 1; border: none; background: transparent;
+      padding: 11px 10px 11px 2px; font-size: 0.92rem;
+      color: #0f172a; outline: none; min-width: 0;
+    }
+    .toggle-btn {
+      border: none; background: transparent; padding: 0 12px;
+      cursor: pointer; font-size: 0.95rem; color: #475569;
+    }
+    .error-text { margin: 0; font-size: 0.82rem; color: #dc2626; min-height: 16px; }
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .link-muted { font-size: 0.82rem; color: #0284c7; text-decoration: none; font-weight: 500; }
+    .link-muted:hover { text-decoration: underline; }
+    .btn-crear-link {
+      background: none;
+      border: none;
+      color: #0284c7;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .btn-primary {
+      width: 100%; margin-top: 4px; padding: 12px 16px;
+      border: none; border-radius: 8px; background: #0284c7;
+      color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary:hover { background: #0369a1; }
+  </style>
+</head>
+<body class="login-page">
+  <main class="login-wrapper">
+    <section class="login-box">
+      <div class="brand-badge">SA</div>
+      <h1>Sistema de Asistencias</h1>
+      <p class="subtitle">Inicio de Sesión</p>
+
+      <form id="loginForm" class="form-stack">
+        <div class="field">
+          <label for="usuarioInput">Usuario</label>
+          <div class="input-wrap">
+            <span class="icon">👤</span>
+            <input type="text" id="usuarioInput" placeholder="Ingresa tu usuario" autocomplete="username" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="passwordInput">Contraseña</label>
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" id="passwordInput" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+            <button type="button" id="togglePass" class="toggle-btn" title="Mostrar u ocultar contraseña">👁️</button>
+          </div>
+        </div>
+
+        <p id="loginError" class="error-text" role="alert"></p>
+
+        <div class="form-footer">
+          <button type="button" id="btnAbrirRegistro" class="btn-crear-link">Crear usuario</button>
+          <a href="#" id="linkRecuperar" class="link-muted">¿Olvidaste tu clave o datos?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">Ingresar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Modal para crear usuario (fuera del loginForm) -->
+  <div id="modalCrearUsuario" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.5); align-items:center; justify-content:center; padding:16px; z-index:999;">
+    <div style="background:#ffffff; border-radius:14px; padding:22px; width:100%; max-width:420px; box-shadow:0 12px 30px rgba(0,0,0,0.2);">
+      <h3 style="margin:0 0 6px; color:#0f172a;">Crear nuevo usuario</h3>
+      <p style="margin:0 0 14px; font-size:0.85rem; color:#64748b;">Completa los datos del colaborador para registrarlo en el portal.</p>
+
+      <form id="formCrearUsuario">
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Nombres</label>
+          <input type="text" id="regNombres" required placeholder="Ej. Carlos Andrés" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Apellidos</label>
+          <input type="text" id="regApellidos" required placeholder="Ej. Pérez López" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Correo</label>
+          <input type="email" id="regCorreo" required placeholder="Ej. carlos.perez@ejemplo.com" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Área</label>
+          <input type="text" id="regArea" required placeholder="Ej. SOPORTE / TIC" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+          <div>
+            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Usuario login</label>
+            <input type="text" id="regUsuario" required placeholder="Ej. cperez" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Contraseña</label>
+            <input type="password" id="regClave" required placeholder="Mín. 4 caracteres" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;">
+          </div>
+        </div>
+
+        <p id="msgCrearUsuario" style="font-size:0.82rem; color:#059669; min-height:18px; margin:0 0 10px;"></p>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" id="btnCerrarRegistro" style="padding:9px 14px; border:1px solid #cbd5e1; background:#fff; border-radius:8px; cursor:pointer;">Cancelar</button>
+          <button type="submit" style="padding:9px 16px; border:none; background:#0284c7; color:#fff; font-weight:600; border-radius:8px; cursor:pointer;">Guardar usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    (function () {
+      const CLAVE_USUARIOS = "portal_usuarios_creados_v1";
+
+      const loginForm = document.getElementById("loginForm");
+      const usuarioInput = document.getElementById("usuarioInput");
+      const passwordInput = document.getElementById("passwordInput");
+      const togglePassBtn = document.getElementById("togglePass");
+      const loginError = document.getElementById("loginError");
+      const linkRecuperar = document.getElementById("linkRecuperar");
+
+      const btnAbrir = document.getElementById("btnAbrirRegistro");
+      const modal = document.getElementById("modalCrearUsuario");
+      const btnCerrar = document.getElementById("btnCerrarRegistro");
+      const formCrear = document.getElementById("formCrearUsuario");
+      const msgCrear = document.getElementById("msgCrearUsuario");
+
+      function leerUsuarios() {
+        try {
+          return JSON.parse(localStorage.getItem(CLAVE_USUARIOS)) || [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function guardarUsuario(nuevo) {
+        const lista = leerUsuarios().filter(
+          (u) => u.usuario.toLowerCase() !== nuevo.usuario.toLowerCase()
+        );
+        lista.push(nuevo);
+        localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(lista));
+      }
+
+      if (togglePassBtn && passwordInput) {
+        togglePassBtn.addEventListener("click", () => {
+          passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+        });
+      }
+
+      if (linkRecuperar) {
+        linkRecuperar.addEventListener("click", (e) => {
+          e.preventDefault();
+          alert("Para recuperar tus datos o resetear tu clave, contacta al administrador.");
+        });
+      }
+
+      if (btnAbrir && modal) {
+        btnAbrir.addEventListener("click", () => {
+          if (msgCrear) msgCrear.textContent = "";
+          modal.style.display = "flex";
+        });
+      }
+
+      if (btnCerrar && modal) {
+        btnCerrar.addEventListener("click", () => {
+          modal.style.display = "none";
+        });
+      }
+
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.style.display = "none";
+        });
+      }
+
+      if (formCrear) {
+        formCrear.addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const nombres = (document.getElementById("regNombres")?.value || "").trim();
+          const apellidos = (document.getElementById("regApellidos")?.value || "").trim();
+          const correo = (document.getElementById("regCorreo")?.value || "").trim();
+          const area = (document.getElementById("regArea")?.value || "").trim();
+          const usuario = (document.getElementById("regUsuario")?.value || "").trim();
+          const clave = document.getElementById("regClave")?.value || "";
+
+          if (!nombres || !apellidos || !correo || !area || !usuario || !clave) {
+            if (msgCrear) {
+              msgCrear.style.color = "#dc2626";
+              msgCrear.textContent = "Completa todos los campos.";
+            }
+            return;
+          }
+
+          const perfil = {
+            nombres,
+            apellidos,
+            nombreCompleto: `${nombres} ${apellidos}`.toUpperCase(),
+            correo,
+            area: area.toUpperCase(),
+            usuario,
+            clave,
+            fechaAfiliacion: new Date().toISOString().slice(0, 10)
+          };
+
+          guardarUsuario(perfil);
+          localStorage.setItem("portal_perfil_activo", JSON.stringify(perfil));
+          localStorage.setItem("sesion_usuario_activa", usuario);
+          localStorage.setItem("usuario_activo", usuario);
+
+          if (usuarioInput) usuarioInput.value = usuario;
+          if (passwordInput) passwordInput.value = clave;
+          if (loginError) loginError.textContent = "";
+
+          if (msgCrear) {
+            msgCrear.style.color = "#059669";
+            msgCrear.textContent = `Usuario "${usuario}" creado. Ya puedes darle a Ingresar.`;
+          }
+
+          formCrear.reset();
+        });
+      }
+
+      if (loginForm) {
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const usuario = (usuarioInput?.value || "").trim();
+          const password = passwordInput?.value || "";
+
+          if (!usuario || !password) {
+            if (loginError) loginError.textContent = "Por favor ingresa tu usuario y contraseña.";
+            return;
+          }
+
+          const creados = leerUsuarios();
+          const encontrado = creados.find(
+            (u) => u.usuario.toLowerCase() === usuario.toLowerCase() && u.clave === password
+          );
+
+          if (encontrado) {
+            localStorage.setItem("portal_perfil_activo", JSON.stringify(encontrado));
+            localStorage.setItem("sesion_usuario_activa", encontrado.usuario);
+            localStorage.setItem("usuario_activo", encontrado.usuario);
+            window.location.href = "portal.html";
+            return;
+          }
+
+          if (usuario.toLowerCase() === "admin") {
+            const perfilAdmin = {
+              nombres: "COLABORADOR",
+              apellidos: "DE PRUEBA",
+              nombreCompleto: "COLABORADOR DE PRUEBA",
+              correo: "admin@ejemplo.com",
+              area: "SOPORTE",
+              usuario: "admin",
+              fechaAfiliacion: "2026-01-01"
+            };
+            localStorage.setItem("portal_perfil_activo", JSON.stringify(perfilAdmin));
+            localStorage.setItem("sesion_usuario_activa", "admin");
+            localStorage.setItem("usuario_activo", "admin");
+            window.location.href = "portal.html";
+            return;
+          }
+
+          if (loginError) {
+            loginError.textContent = "Usuario o contraseña no encontrados. Crea un usuario o entra con admin.";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
